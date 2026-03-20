@@ -540,6 +540,23 @@
     background: linear-gradient(180deg, transparent 60%, rgba(255,107,53,0.2) 60%);
     font-weight: 600;
   }
+
+  /* FUNCTION BUTTONS */
+  .fn-btn {
+    flex: 1;
+    padding: 8px 0;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: monospace;
+  }
+  .fn-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .fn-btn.active { background: var(--orange); color: white; border-color: var(--orange); }
 </style>
 </head>
 <body>
@@ -662,55 +679,65 @@
   <section id="interactivo">
     <div class="section-title">
       <div class="section-num">3</div>
-      <h2>Gráfica Interactiva <span class="badge badge-orange">⚡ En tiempo real</span></h2>
+      <h2>Gráfica Trigonométrica Interactiva <span class="badge badge-orange">⚡ En tiempo real</span></h2>
     </div>
     <div class="interactive-wrapper">
       <div class="interactive-header">
-        <h3>🎛️ Mueve los sliders y observa la parábola</h3>
-        <div class="eq-display" id="eqDisplay">x² + 0x + 0 = 0</div>
+        <h3>🎛️ Mueve los sliders y observa la función</h3>
+        <div class="eq-display" id="eqDisplay">f(x) = 1·sin(1x + 0) + 0</div>
       </div>
       <div class="interactive-body">
         <canvas id="graphCanvas" height="420"></canvas>
         <div class="controls-panel">
+
+          <!-- Selector de función -->
+          <div style="display:flex; gap:8px; margin-bottom:4px;">
+            <button class="fn-btn active" data-fn="sin">sin</button>
+            <button class="fn-btn" data-fn="cos">cos</button>
+            <button class="fn-btn" data-fn="tan">tan</button>
+          </div>
+
           <div class="slider-group">
-            <label>Coeficiente a <span id="aVal">1</span></label>
+            <label>Amplitud A <span id="aVal">1</span></label>
             <input type="range" id="sliderA" min="-3" max="3" step="0.25" value="1">
-            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Controla apertura y dirección</div>
+            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Altura máxima de la onda</div>
           </div>
           <div class="slider-group">
-            <label>Coeficiente b <span id="bVal">0</span></label>
-            <input type="range" id="sliderB" min="-6" max="6" step="0.5" value="0">
-            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Desplaza el eje de simetría</div>
+            <label>Frecuencia B <span id="bVal">1</span></label>
+            <input type="range" id="sliderB" min="0.25" max="4" step="0.25" value="1">
+            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Comprime/estira el periodo</div>
           </div>
           <div class="slider-group">
-            <label>Coeficiente c <span id="cVal">0</span></label>
-            <input type="range" id="sliderC" min="-8" max="8" step="0.5" value="0">
-            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Desplaza verticalmente</div>
+            <label>Fase C <span id="cVal">0</span></label>
+            <input type="range" id="sliderC" min="-3.14" max="3.14" step="0.1" value="0">
+            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Desplazamiento horizontal</div>
+          </div>
+          <div class="slider-group">
+            <label>Desp. vertical D <span id="dVal">0</span></label>
+            <input type="range" id="sliderD" min="-3" max="3" step="0.25" value="0">
+            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Sube o baja la función</div>
           </div>
 
           <div class="results-panel">
             <div class="result-row">
-              <span class="label">Vértice</span>
-              <span class="value" id="vertexVal">(0, 0)</span>
+              <span class="label">Periodo</span>
+              <span class="value" id="periodVal">2π</span>
             </div>
             <div class="result-row">
-              <span class="label">Eje de simetría</span>
-              <span class="value" id="axisVal">x = 0</span>
+              <span class="label">Amplitud</span>
+              <span class="value" id="ampVal">1</span>
             </div>
             <div class="result-row">
-              <span class="label">Discriminante Δ</span>
-              <span class="value" id="discVal">0</span>
+              <span class="label">Desfase</span>
+              <span class="value" id="phaseVal">0</span>
             </div>
             <div class="result-row">
-              <span class="label">Intersección Y</span>
-              <span class="value" id="yIntVal">y = 0</span>
+              <span class="label">Máximo</span>
+              <span class="value" id="maxVal">1</span>
             </div>
-            <div class="discriminant-badge" id="discBadge">
-              1 raíz real (tangente)
-            </div>
-            <div class="result-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
-              <span class="label">Raíces</span>
-              <span class="value" id="rootsVal" style="font-size:0.8rem;">x = 0</span>
+            <div class="result-row">
+              <span class="label">Mínimo</span>
+              <span class="value" id="minVal">-1</span>
             </div>
           </div>
         </div>
@@ -892,10 +919,20 @@
 </footer>
 
 <script>
-// ─── GRAPH ───────────────────────────────────────────────────────────────────
+// ─── TRIG GRAPH ──────────────────────────────────────────────────────────────
 const canvas = document.getElementById('graphCanvas');
 const ctx = canvas.getContext('2d');
-let A = 1, B = 0, C = 0;
+let A = 1, B = 1, C = 0, D = 0, FN = 'sin';
+
+// Botones de función
+document.querySelectorAll('.fn-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.fn-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    FN = this.dataset.fn;
+    drawGraph();
+  });
+});
 
 function resizeCanvas() {
   const parent = canvas.parentElement;
@@ -904,32 +941,38 @@ function resizeCanvas() {
   drawGraph();
 }
 
-function f(x) { return A * x * x + B * x + C; }
+function f(x) {
+  const arg = B * x + C;
+  if (FN === 'sin') return A * Math.sin(arg) + D;
+  if (FN === 'cos') return A * Math.cos(arg) + D;
+  if (FN === 'tan') {
+    const t = A * Math.tan(arg) + D;
+    return Math.abs(t) > 10 ? NaN : t;
+  }
+  return 0;
+}
 
 function drawGraph() {
   const W = canvas.width, H = canvas.height;
   const cx = W / 2, cy = H / 2;
-  const scale = 40;
+  const scaleX = 50, scaleY = 60;
   ctx.clearRect(0, 0, W, H);
 
   // Background
   ctx.fillStyle = '#f8f9ff';
   ctx.fillRect(0, 0, W, H);
 
-  // Grid
+  // Grid vertical (π marks)
   ctx.strokeStyle = '#e5e7eb';
   ctx.lineWidth = 1;
-  for (let gx = -Math.floor(cx / scale); gx <= Math.floor((W - cx) / scale); gx++) {
-    ctx.beginPath();
-    ctx.moveTo(cx + gx * scale, 0);
-    ctx.lineTo(cx + gx * scale, H);
-    ctx.stroke();
+  const piStep = Math.PI;
+  for (let i = -5; i <= 5; i++) {
+    const px = cx + i * piStep * scaleX;
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
   }
-  for (let gy = -Math.floor(cy / scale); gy <= Math.floor((H - cy) / scale); gy++) {
-    ctx.beginPath();
-    ctx.moveTo(0, cy + gy * scale);
-    ctx.lineTo(W, cy + gy * scale);
-    ctx.stroke();
+  for (let i = -4; i <= 4; i++) {
+    const py = cy + i * scaleY;
+    ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
   }
 
   // Axes
@@ -938,151 +981,105 @@ function drawGraph() {
   ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
 
-  // Axis labels
+  // X axis labels (π fractions)
   ctx.fillStyle = '#9ca3af';
   ctx.font = '11px system-ui';
   ctx.textAlign = 'center';
-  for (let gx = -6; gx <= 6; gx++) {
-    if (gx === 0) continue;
-    ctx.fillText(gx, cx + gx * scale, cy + 16);
+  const piLabels = {'-2':'−2π','-1':'−π','0':'0','1':'π','2':'2π','3':'3π','-3':'−3π'};
+  for (let i = -3; i <= 3; i++) {
+    if (i === 0) continue;
+    ctx.fillText(piLabels[i] || `${i}π`, cx + i * piStep * scaleX, cy + 16);
   }
   ctx.textAlign = 'right';
-  for (let gy = -4; gy <= 4; gy++) {
-    if (gy === 0) continue;
-    ctx.fillText(-gy, cx - 6, cy + gy * scale + 4);
+  for (let i = -3; i <= 3; i++) {
+    if (i === 0) continue;
+    ctx.fillText(i, cx - 6, cy - i * scaleY + 4);
   }
 
-  // Axis of symmetry
-  if (A !== 0) {
-    const axisX = -B / (2 * A);
-    ctx.strokeStyle = 'rgba(255,107,53,0.4)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.moveTo(cx + axisX * scale, 0);
-    ctx.lineTo(cx + axisX * scale, H);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
+  // Period line (dashed)
+  const period = FN === 'tan' ? Math.PI / Math.abs(B) : 2 * Math.PI / Math.abs(B);
+  ctx.strokeStyle = 'rgba(255,107,53,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  const periodPx = period * scaleX;
+  ctx.beginPath(); ctx.moveTo(cx + periodPx, 0); ctx.lineTo(cx + periodPx, H); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,107,53,0.7)';
+  ctx.font = 'bold 10px system-ui';
+  ctx.textAlign = 'left';
+  ctx.fillText('T', cx + periodPx + 4, 16);
 
-  // Parabola
-  const disc = B * B - 4 * A * C;
-  let curveColor;
-  if (disc > 0) curveColor = '#2D6BE4';
-  else if (disc === 0) curveColor = '#F59E0B';
-  else curveColor = '#EF4444';
+  // Amplitude lines
+  const ampPx = Math.abs(A) * scaleY;
+  ctx.strokeStyle = 'rgba(34,197,94,0.3)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  const dyPx = D * scaleY;
+  ctx.beginPath(); ctx.moveTo(0, cy - dyPx - ampPx); ctx.lineTo(W, cy - dyPx - ampPx); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, cy - dyPx + ampPx); ctx.lineTo(W, cy - dyPx + ampPx); ctx.stroke();
+  ctx.setLineDash([]);
 
-  ctx.strokeStyle = curveColor;
+  // Color by function
+  const colors = { sin: '#2D6BE4', cos: '#A855F7', tan: '#EF4444' };
+  ctx.strokeStyle = colors[FN];
   ctx.lineWidth = 3;
   ctx.beginPath();
   let started = false;
-  for (let px = 0; px <= W; px++) {
-    const x = (px - cx) / scale;
+  let prevY = null;
+  for (let px = 0; px <= W; px += 0.8) {
+    const x = (px - cx) / scaleX;
     const y = f(x);
-    const py = cy - y * scale;
-    if (py < -200 || py > H + 200) { started = false; continue; }
+    if (isNaN(y) || !isFinite(y)) { started = false; prevY = null; continue; }
+    const py = cy - y * scaleY;
+    if (Math.abs(py - (prevY ?? py)) > H * 0.8) { started = false; }
     if (!started) { ctx.moveTo(px, py); started = true; }
     else ctx.lineTo(px, py);
+    prevY = py;
   }
   ctx.stroke();
 
-  // Vertex
-  if (A !== 0) {
-    const vx = -B / (2 * A);
-    const vy = f(vx);
-    ctx.fillStyle = '#FF6B35';
-    ctx.beginPath();
-    ctx.arc(cx + vx * scale, cy - vy * scale, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'white';
-    ctx.beginPath();
-    ctx.arc(cx + vx * scale, cy - vy * scale, 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Vertex label
-    ctx.fillStyle = '#FF6B35';
-    ctx.font = 'bold 12px system-ui';
-    ctx.textAlign = 'center';
-    const vLabel = `V(${vx.toFixed(1)}, ${vy.toFixed(1)})`;
-    ctx.fillText(vLabel, cx + vx * scale, cy - vy * scale - 14);
-  }
-
-  // Roots
-  if (disc >= 0 && A !== 0) {
-    const sqrtD = Math.sqrt(disc);
-    const x1 = (-B + sqrtD) / (2 * A);
-    const x2 = (-B - sqrtD) / (2 * A);
-    const roots = disc === 0 ? [x1] : [x1, x2];
-    roots.forEach((rx, i) => {
-      ctx.fillStyle = '#22C55E';
+  // Zero crossings dots
+  ctx.fillStyle = '#22C55E';
+  for (let px = 0; px <= W; px += 1) {
+    const x = (px - cx) / scaleX;
+    const y = f(x);
+    const yNext = f(x + 0.05);
+    if (!isNaN(y) && !isNaN(yNext) && Math.sign(y) !== Math.sign(yNext)) {
       ctx.beginPath();
-      ctx.arc(cx + rx * scale, cy, 7, 0, Math.PI * 2);
+      ctx.arc(px, cy, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'white';
-      ctx.beginPath();
-      ctx.arc(cx + rx * scale, cy, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#22C55E';
-      ctx.font = 'bold 11px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText(`x${i + 1}=${rx.toFixed(2)}`, cx + rx * scale, cy - 14);
-    });
+    }
   }
-
-  // Y-intercept
-  ctx.fillStyle = '#A855F7';
-  ctx.beginPath();
-  ctx.arc(cx, cy - C * scale, 5, 0, Math.PI * 2);
-  ctx.fill();
 
   updateInfo();
 }
 
 function updateInfo() {
-  const disc = B * B - 4 * A * C;
-  const vx = A !== 0 ? -B / (2 * A) : 0;
-  const vy = f(vx);
-
   document.getElementById('aVal').textContent = A;
   document.getElementById('bVal').textContent = B;
-  document.getElementById('cVal').textContent = C;
-  document.getElementById('vertexVal').textContent = `(${vx.toFixed(2)}, ${vy.toFixed(2)})`;
-  document.getElementById('axisVal').textContent = `x = ${vx.toFixed(2)}`;
-  document.getElementById('discVal').textContent = disc.toFixed(2);
-  document.getElementById('yIntVal').textContent = `y = ${C}`;
+  document.getElementById('cVal').textContent = C.toFixed(2);
+  document.getElementById('dVal').textContent = D;
 
-  const Astr = A === 1 ? '' : A === -1 ? '-' : A;
-  const Bstr = B === 0 ? '' : B > 0 ? ` + ${B}x` : ` - ${Math.abs(B)}x`;
-  const Cstr = C === 0 ? '' : C > 0 ? ` + ${C}` : ` - ${Math.abs(C)}`;
-  document.getElementById('eqDisplay').textContent = `${Astr}x² ${Bstr}${Cstr} = 0`.replace('  ', ' ');
+  const period = FN === 'tan' ? Math.PI / Math.abs(B) : 2 * Math.PI / Math.abs(B);
+  const periodStr = (period / Math.PI).toFixed(2) === '1.00' ? 'π' :
+                    (period / Math.PI).toFixed(2) === '2.00' ? '2π' :
+                    `${(period / Math.PI).toFixed(2)}π`;
 
-  const badge = document.getElementById('discBadge');
-  const rootsEl = document.getElementById('rootsVal');
+  document.getElementById('periodVal').textContent = periodStr;
+  document.getElementById('ampVal').textContent = Math.abs(A).toFixed(2);
+  document.getElementById('phaseVal').textContent = C === 0 ? '0' : `${C.toFixed(2)} rad`;
+  document.getElementById('maxVal').textContent = (Math.abs(A) + D).toFixed(2);
+  document.getElementById('minVal').textContent = (-Math.abs(A) + D).toFixed(2);
 
-  if (disc > 0) {
-    badge.style.background = '#d1fae5';
-    badge.style.color = '#065f46';
-    badge.textContent = '✓ 2 raíces reales distintas';
-    const sq = Math.sqrt(disc);
-    const x1 = ((-B + sq) / (2 * A)).toFixed(3);
-    const x2 = ((-B - sq) / (2 * A)).toFixed(3);
-    rootsEl.textContent = `x₁ = ${x1}   |   x₂ = ${x2}`;
-  } else if (disc === 0) {
-    badge.style.background = '#fef3c7';
-    badge.style.color = '#92400e';
-    badge.textContent = '◎ 1 raíz real (doble)';
-    rootsEl.textContent = `x = ${vx.toFixed(3)}`;
-  } else {
-    badge.style.background = '#fee2e2';
-    badge.style.color = '#991b1b';
-    badge.textContent = '✗ Sin raíces reales';
-    rootsEl.textContent = 'Soluciones complejas (∉ ℝ)';
-  }
+  const Cstr = C === 0 ? '0' : C.toFixed(1);
+  const Dstr = D === 0 ? '' : D > 0 ? ` + ${D}` : ` - ${Math.abs(D)}`;
+  document.getElementById('eqDisplay').textContent = `f(x) = ${A}·${FN}(${B}x + ${Cstr})${Dstr}`;
 }
 
 document.getElementById('sliderA').addEventListener('input', function() { A = parseFloat(this.value); drawGraph(); });
 document.getElementById('sliderB').addEventListener('input', function() { B = parseFloat(this.value); drawGraph(); });
 document.getElementById('sliderC').addEventListener('input', function() { C = parseFloat(this.value); drawGraph(); });
+document.getElementById('sliderD').addEventListener('input', function() { D = parseFloat(this.value); drawGraph(); });
 
 // ─── DISCRIMINANT MINI GRAPHS ──────────────────────────────────────────────
 function drawMiniParabola(canvasId, type) {
