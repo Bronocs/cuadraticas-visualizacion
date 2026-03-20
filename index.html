@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecuaciones Cuadráticas — Visualización Interactiva</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --orange: #FF6B35;
+    --orange-light: #FFE0D4;
+    --blue: #2D6BE4;
+    --green: #22C55E;
+    --red: #EF4444;
+    --yellow: #F59E0B;
+    --dark: #1a1a2e;
+    --card: #ffffff;
+    --bg: #f8f9ff;
+    --text: #1e1e2e;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d5e 50%, #1a1a2e 100%);
+    color: white;
+    padding: 60px 20px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,107,53,0.15), transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(45,107,228,0.15), transparent 60%);
+  }
+  header h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    position: relative;
+    letter-spacing: -1px;
+  }
+  header h1 span { color: var(--orange); }
+  header p {
+    margin-top: 12px;
+    font-size: 1.1rem;
+    opacity: 0.75;
+    position: relative;
+  }
+  .formula-hero {
+    display: inline-block;
+    margin-top: 24px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 12px 28px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    position: relative;
+    backdrop-filter: blur(10px);
+  }
+
+  /* NAV PILLS */
+  .nav-pills {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .nav-pills a {
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .nav-pills a:hover, .nav-pills a.active {
+    background: var(--orange);
+    color: white;
+    border-color: var(--orange);
+  }
+
+  /* LAYOUT */
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  section {
+    margin-bottom: 60px;
+    scroll-margin-top: 80px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-num {
+    width: 36px; height: 36px;
+    background: var(--orange);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .section-title h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media(max-width: 700px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* FORMULA BOXES */
+  .formula-box {
+    background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+    border: 2px solid #c7d9ff;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.5px;
+  }
+  .formula-box.orange {
+    background: linear-gradient(135deg, #fff4f0, #ffe8df);
+    border-color: #ffcdb8;
+    color: var(--orange);
+  }
+  .formula-box .label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .formula-box .big {
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  /* CONCEPT CARDS */
+  .concept-card {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 20px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .concept-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .concept-card .icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+  .concept-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .concept-card p {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .concept-card .val {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .tag-blue { background: #dbeafe; color: #1d4ed8; }
+  .tag-green { background: #d1fae5; color: #065f46; }
+  .tag-orange { background: #ffedd5; color: #c2410c; }
+  .tag-red { background: #fee2e2; color: #991b1b; }
+  .tag-yellow { background: #fef3c7; color: #92400e; }
+
+  /* INTERACTIVE SECTION */
+  .interactive-wrapper {
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .interactive-header {
+    background: linear-gradient(135deg, var(--dark), #2d2d5e);
+    color: white;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .interactive-header h3 { font-size: 1.1rem; font-weight: 700; }
+  .eq-display {
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-family: monospace;
+    background: rgba(255,255,255,0.12);
+    padding: 8px 20px;
+    border-radius: 8px;
+    letter-spacing: 1px;
+  }
+  .interactive-body {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 0;
+  }
+  @media(max-width: 800px) {
+    .interactive-body { grid-template-columns: 1fr; }
+  }
+
+  #graphCanvas {
+    width: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  .controls-panel {
+    padding: 28px 24px;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .slider-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .slider-group label span {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--orange);
+    min-width: 40px;
+    text-align: right;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--orange);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(255,107,53,0.4);
+    transition: transform 0.1s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  /* RESULTS PANEL */
+  .results-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 0.875rem;
+  }
+  .result-row .label { color: var(--muted); font-weight: 500; }
+  .result-row .value { font-weight: 700; font-family: monospace; }
+
+  .discriminant-badge {
+    padding: 12px 16px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+  }
+
+  /* DISCRIMINANT SECTION */
+  .disc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 4px;
+  }
+  @media(max-width: 600px) { .disc-grid { grid-template-columns: 1fr; } }
+
+  .disc-case {
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    border: 2px solid;
+    transition: transform 0.2s;
+    cursor: default;
+  }
+  .disc-case:hover { transform: scale(1.02); }
+  .disc-case.positive { border-color: var(--green); background: #f0fdf4; }
+  .disc-case.zero { border-color: var(--yellow); background: #fffbeb; }
+  .disc-case.negative { border-color: var(--red); background: #fef2f2; }
+  .disc-case canvas {
+    width: 100%;
+    height: 100px;
+    display: block;
+    margin: 10px 0;
+  }
+  .disc-case h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+  .disc-case p { font-size: 0.78rem; color: var(--muted); }
+  .disc-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .disc-case.positive .disc-badge { background: #d1fae5; color: #065f46; }
+  .disc-case.zero .disc-badge { background: #fef3c7; color: #92400e; }
+  .disc-case.negative .disc-badge { background: #fee2e2; color: #991b1b; }
+
+  /* FORMULA STEPS */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: 10px;
+    border-left: 3px solid var(--orange);
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    background: var(--orange);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+  .step-content p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .step-content code {
+    display: inline-block;
+    margin-top: 6px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.9rem;
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  /* EXAMPLE CARDS */
+  .example-card {
+    background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+    border: 1px solid #c7d9ff;
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .example-card h4 {
+    color: var(--blue);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .example-steps { display: flex; flex-direction: column; gap: 8px; }
+  .example-step {
+    display: flex;
+    gap: 10px;
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    background: white;
+    border-radius: 8px;
+    align-items: center;
+  }
+  .example-step .arrow { color: var(--orange); font-weight: 700; }
+  .example-step .math { font-family: monospace; font-weight: 600; color: var(--blue); }
+
+  /* QUIZ */
+  .quiz-card {
+    background: linear-gradient(135deg, #1a1a2e, #2d2d5e);
+    border-radius: 20px;
+    padding: 32px;
+    color: white;
+  }
+  .quiz-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .quiz-card .question { font-size: 1rem; opacity: 0.85; margin-bottom: 20px; }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media(max-width: 500px) { .quiz-options { grid-template-columns: 1fr; } }
+  .quiz-option {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: white;
+  }
+  .quiz-option:hover { background: rgba(255,107,53,0.3); border-color: var(--orange); }
+  .quiz-option.correct { background: rgba(34,197,94,0.3); border-color: var(--green); }
+  .quiz-option.wrong { background: rgba(239,68,68,0.3); border-color: var(--red); }
+  .quiz-feedback {
+    min-height: 24px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .next-btn {
+    display: block;
+    margin: 12px auto 0;
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 28px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .next-btn:hover { opacity: 0.88; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    background: white;
+  }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 2px dashed var(--orange);
+    cursor: help;
+  }
+  .tooltip .tip {
+    display: none;
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    z-index: 10;
+    font-weight: 400;
+  }
+  .tooltip:hover .tip { display: block; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  .badge-orange { background: var(--orange-light); color: var(--orange); }
+
+  p { line-height: 1.7; }
+  .text-muted { color: var(--muted); font-size: 0.9rem; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, rgba(255,107,53,0.2) 60%);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ecuaciones <span>Cuadráticas</span></h1>
+  <p>Visualiza, entiende e interactúa con los conceptos clave</p>
+  <div class="formula-hero">ax² + bx + c = 0</div>
+</header>
+
+<nav class="nav-pills">
+  <a href="#intro" class="active">¿Qué son?</a>
+  <a href="#partes">Partes</a>
+  <a href="#interactivo">Gráfica Interactiva</a>
+  <a href="#discriminante">Discriminante</a>
+  <a href="#formula">Fórmula</a>
+  <a href="#ejemplos">Ejemplos</a>
+  <a href="#quiz">Quiz</a>
+</nav>
+
+<main>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <div class="section-title">
+      <div class="section-num">1</div>
+      <h2>¿Qué es una ecuación cuadrática?</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <p>Una <strong>ecuación cuadrática</strong> (o de segundo grado) es una ecuación polinómica donde la variable aparece elevada al cuadrado. Su forma estándar es:</p>
+        <div class="formula-box" style="margin: 20px 0;">
+          <span class="label">Forma estándar</span>
+          <span class="big">ax² + bx + c = 0</span>
+        </div>
+        <p>Donde <strong>a ≠ 0</strong> (si a = 0, la ecuación sería lineal). Los valores a, b y c son <span class="tooltip">coeficientes<span class="tip">Números que multiplican a las variables</span></span> reales conocidos.</p>
+        <br>
+        <p>Al graficarla, siempre obtienes una <strong class="highlight">parábola</strong> — una curva simétrica en forma de U (o U invertida).</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 16px; font-size: 1rem;">¿Dónde aparecen en la vida real?</h3>
+        <div class="concept-card" style="margin-bottom: 10px; padding: 14px;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:1.5rem;">🏀</span>
+            <div>
+              <strong style="font-size:0.9rem;">Trayectoria de proyectiles</strong>
+              <p style="font-size:0.8rem; color:var(--muted);">El arco de un balón, una pelota o un cohete.</p>
+            </div>
+          </div>
+        </div>
+        <div class="concept-card" style="margin-bottom: 10px; padding: 14px;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:1.5rem;">📡</span>
+            <div>
+              <strong style="font-size:0.9rem;">Antenas y telescopios</strong>
+              <p style="font-size:0.8rem; color:var(--muted);">Las antenas parabólicas concentran señales en el foco de la parábola.</p>
+            </div>
+          </div>
+        </div>
+        <div class="concept-card" style="padding: 14px;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:1.5rem;">💹</span>
+            <div>
+              <strong style="font-size:0.9rem;">Economía y optimización</strong>
+              <p style="font-size:0.8rem; color:var(--muted);">Maximizar ganancias o minimizar costos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTES -->
+  <section id="partes">
+    <div class="section-title">
+      <div class="section-num">2</div>
+      <h2>Partes de una parábola</h2>
+    </div>
+    <div class="grid-3">
+      <div class="concept-card">
+        <div class="icon">🔝</div>
+        <h3>Vértice</h3>
+        <p>El punto más alto o más bajo de la parábola. Es donde cambia de dirección.</p>
+        <div class="val tag-blue">V = (−b/2a, f(−b/2a))</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">↔️</div>
+        <h3>Eje de simetría</h3>
+        <p>Línea vertical que divide la parábola en dos mitades exactamente iguales.</p>
+        <div class="val tag-orange">x = −b / 2a</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">🎯</div>
+        <h3>Raíces (o ceros)</h3>
+        <p>Los puntos donde la parábola cruza el eje X. Son las soluciones de ax² + bx + c = 0.</p>
+        <div class="val tag-green">x₁ y x₂</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">📈</div>
+        <h3>Apertura</h3>
+        <p>Si <strong>a &gt; 0</strong> la parábola abre hacia arriba ∪. Si <strong>a &lt; 0</strong> abre hacia abajo ∩.</p>
+        <div class="val tag-yellow">Depende del signo de a</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">📍</div>
+        <h3>Intersección Y</h3>
+        <p>Donde la parábola cruza el eje Y. Siempre ocurre cuando x = 0.</p>
+        <div class="val tag-blue">y = c</div>
+      </div>
+      <div class="concept-card">
+        <div class="icon">🔬</div>
+        <h3>Discriminante</h3>
+        <p>Determina cuántas raíces reales tiene la ecuación. Es la clave para saber si tiene soluciones.</p>
+        <div class="val tag-red">Δ = b² − 4ac</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVO -->
+  <section id="interactivo">
+    <div class="section-title">
+      <div class="section-num">3</div>
+      <h2>Gráfica Interactiva <span class="badge badge-orange">⚡ En tiempo real</span></h2>
+    </div>
+    <div class="interactive-wrapper">
+      <div class="interactive-header">
+        <h3>🎛️ Mueve los sliders y observa la parábola</h3>
+        <div class="eq-display" id="eqDisplay">x² + 0x + 0 = 0</div>
+      </div>
+      <div class="interactive-body">
+        <canvas id="graphCanvas" height="420"></canvas>
+        <div class="controls-panel">
+          <div class="slider-group">
+            <label>Coeficiente a <span id="aVal">1</span></label>
+            <input type="range" id="sliderA" min="-3" max="3" step="0.25" value="1">
+            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Controla apertura y dirección</div>
+          </div>
+          <div class="slider-group">
+            <label>Coeficiente b <span id="bVal">0</span></label>
+            <input type="range" id="sliderB" min="-6" max="6" step="0.5" value="0">
+            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Desplaza el eje de simetría</div>
+          </div>
+          <div class="slider-group">
+            <label>Coeficiente c <span id="cVal">0</span></label>
+            <input type="range" id="sliderC" min="-8" max="8" step="0.5" value="0">
+            <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">Desplaza verticalmente</div>
+          </div>
+
+          <div class="results-panel">
+            <div class="result-row">
+              <span class="label">Vértice</span>
+              <span class="value" id="vertexVal">(0, 0)</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Eje de simetría</span>
+              <span class="value" id="axisVal">x = 0</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Discriminante Δ</span>
+              <span class="value" id="discVal">0</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Intersección Y</span>
+              <span class="value" id="yIntVal">y = 0</span>
+            </div>
+            <div class="discriminant-badge" id="discBadge">
+              1 raíz real (tangente)
+            </div>
+            <div class="result-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+              <span class="label">Raíces</span>
+              <span class="value" id="rootsVal" style="font-size:0.8rem;">x = 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCRIMINANTE -->
+  <section id="discriminante">
+    <div class="section-title">
+      <div class="section-num">4</div>
+      <h2>El Discriminante — La clave de las soluciones</h2>
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="formula-box" style="margin-bottom:16px;">
+        <span class="label">Discriminante</span>
+        <span class="big">Δ = b² − 4ac</span>
+      </div>
+      <p>El discriminante te dice <strong>cuántas soluciones reales</strong> tiene la ecuación <em>antes de resolverla</em>. Es como un diagnóstico rápido.</p>
+    </div>
+    <div class="disc-grid">
+      <div class="disc-case positive">
+        <div class="disc-badge">Δ &gt; 0</div>
+        <canvas id="discCanvas1" height="90"></canvas>
+        <h4>2 raíces reales distintas</h4>
+        <p>La parábola cruza el eje X en dos puntos diferentes.</p>
+      </div>
+      <div class="disc-case zero">
+        <div class="disc-badge">Δ = 0</div>
+        <canvas id="discCanvas2" height="90"></canvas>
+        <h4>1 raíz real (doble)</h4>
+        <p>La parábola es tangente al eje X — lo toca en exactamente un punto.</p>
+      </div>
+      <div class="disc-case negative">
+        <div class="disc-badge">Δ &lt; 0</div>
+        <canvas id="discCanvas3" height="90"></canvas>
+        <h4>Sin raíces reales</h4>
+        <p>La parábola no cruza el eje X. Las soluciones son números complejos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FÓRMULA -->
+  <section id="formula">
+    <div class="section-title">
+      <div class="section-num">5</div>
+      <h2>La Fórmula Cuadrática (Fórmula General)</h2>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="formula-box" style="margin-bottom:20px; padding: 28px;">
+          <span class="label">Fórmula General</span>
+          <span class="big" style="font-size:1.8rem;">x = (−b ± √Δ) / 2a</span>
+          <div style="margin-top:10px; font-size:0.85rem; color:var(--muted); font-weight:400;">donde Δ = b² − 4ac</div>
+        </div>
+        <div class="card">
+          <p>El signo <strong>±</strong> (más-menos) es lo que genera las <em>dos</em> posibles soluciones:</p>
+          <br>
+          <div class="formula-box" style="margin-bottom:10px; font-size:1rem;">
+            <span class="label">Primera raíz</span>
+            x₁ = (−b + √Δ) / 2a
+          </div>
+          <div class="formula-box orange" style="font-size:1rem;">
+            <span class="label">Segunda raíz</span>
+            x₂ = (−b − √Δ) / 2a
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size:1rem; margin-bottom:16px; font-weight:700;">¿Cómo aplicarla? Paso a paso:</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Identificar a, b y c</h4>
+              <p>Escribe la ecuación en forma estándar y lee los coeficientes.</p>
+              <code>2x² − 5x + 3 = 0 → a=2, b=−5, c=3</code>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Calcular el discriminante</h4>
+              <p>Esto te dice cuántas soluciones habrá.</p>
+              <code>Δ = (−5)² − 4(2)(3) = 25 − 24 = 1</code>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Aplicar la fórmula</h4>
+              <p>Sustituye en la fórmula general.</p>
+              <code>x = (5 ± √1) / 4 = (5 ± 1) / 4</code>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Obtener las dos raíces</h4>
+              <p>Resuelve para + y para −.</p>
+              <code>x₁ = 6/4 = 1.5 | x₂ = 4/4 = 1</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EJEMPLOS -->
+  <section id="ejemplos">
+    <div class="section-title">
+      <div class="section-num">6</div>
+      <h2>Ejemplos resueltos</h2>
+    </div>
+    <div class="grid-2">
+      <div class="example-card">
+        <h4>📘 Ejemplo 1 — x² − 5x + 6 = 0</h4>
+        <div class="example-steps">
+          <div class="example-step"><span class="arrow">→</span> <span>a = 1, b = −5, c = 6</span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ = (−5)² − 4(1)(6) = 25 − 24 = <strong>1</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ > 0 → <strong>2 raíces reales</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span class="math">x = (5 ± 1) / 2</span></div>
+          <div class="example-step"><span class="arrow">✅</span> <span><strong>x₁ = 3 | x₂ = 2</strong></span></div>
+        </div>
+      </div>
+      <div class="example-card">
+        <h4>📗 Ejemplo 2 — x² − 4x + 4 = 0</h4>
+        <div class="example-steps">
+          <div class="example-step"><span class="arrow">→</span> <span>a = 1, b = −4, c = 4</span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ = (−4)² − 4(1)(4) = 16 − 16 = <strong>0</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ = 0 → <strong>1 raíz doble</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span class="math">x = 4 / 2 = 2</span></div>
+          <div class="example-step"><span class="arrow">✅</span> <span><strong>x₁ = x₂ = 2</strong></span></div>
+        </div>
+      </div>
+      <div class="example-card">
+        <h4>📕 Ejemplo 3 — x² + 2x + 5 = 0</h4>
+        <div class="example-steps">
+          <div class="example-step"><span class="arrow">→</span> <span>a = 1, b = 2, c = 5</span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ = 4 − 4(1)(5) = 4 − 20 = <strong>−16</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ < 0 → <strong>Sin raíces reales</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span class="math">√(−16) no existe en ℝ</span></div>
+          <div class="example-step"><span class="arrow">⚠️</span> <span><strong>Soluciones complejas</strong></span></div>
+        </div>
+      </div>
+      <div class="example-card">
+        <h4>📙 Ejemplo 4 — 2x² + 7x − 4 = 0</h4>
+        <div class="example-steps">
+          <div class="example-step"><span class="arrow">→</span> <span>a = 2, b = 7, c = −4</span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ = 49 − 4(2)(−4) = 49 + 32 = <strong>81</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span>Δ > 0 → <strong>2 raíces reales</strong></span></div>
+          <div class="example-step"><span class="arrow">→</span> <span class="math">x = (−7 ± 9) / 4</span></div>
+          <div class="example-step"><span class="arrow">✅</span> <span><strong>x₁ = 0.5 | x₂ = −4</strong></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="section-title">
+      <div class="section-num">7</div>
+      <h2>Quiz — ¿Cuánto aprendiste?</h2>
+    </div>
+    <div class="quiz-card">
+      <h3>🧠 Pregunta <span id="qNum">1</span> de 5</h3>
+      <div class="question" id="qText">¿Cuándo dice el discriminante que una ecuación cuadrática NO tiene raíces reales?</div>
+      <div class="quiz-options" id="qOptions"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <button class="next-btn" id="nextBtn" style="display:none;">Siguiente →</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>📐 Ecuaciones Cuadráticas — Visualización Interactiva</p>
+  <p style="margin-top:6px; font-size:0.8rem;">Mueve los sliders, experimenta y aprende jugando.</p>
+</footer>
+
+<script>
+// ─── GRAPH ───────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('graphCanvas');
+const ctx = canvas.getContext('2d');
+let A = 1, B = 0, C = 0;
+
+function resizeCanvas() {
+  const parent = canvas.parentElement;
+  canvas.width = parent.clientWidth;
+  canvas.height = 420;
+  drawGraph();
+}
+
+function f(x) { return A * x * x + B * x + C; }
+
+function drawGraph() {
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const scale = 40;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#f8f9ff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.lineWidth = 1;
+  for (let gx = -Math.floor(cx / scale); gx <= Math.floor((W - cx) / scale); gx++) {
+    ctx.beginPath();
+    ctx.moveTo(cx + gx * scale, 0);
+    ctx.lineTo(cx + gx * scale, H);
+    ctx.stroke();
+  }
+  for (let gy = -Math.floor(cy / scale); gy <= Math.floor((H - cy) / scale); gy++) {
+    ctx.beginPath();
+    ctx.moveTo(0, cy + gy * scale);
+    ctx.lineTo(W, cy + gy * scale);
+    ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#9ca3af';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '11px system-ui';
+  ctx.textAlign = 'center';
+  for (let gx = -6; gx <= 6; gx++) {
+    if (gx === 0) continue;
+    ctx.fillText(gx, cx + gx * scale, cy + 16);
+  }
+  ctx.textAlign = 'right';
+  for (let gy = -4; gy <= 4; gy++) {
+    if (gy === 0) continue;
+    ctx.fillText(-gy, cx - 6, cy + gy * scale + 4);
+  }
+
+  // Axis of symmetry
+  if (A !== 0) {
+    const axisX = -B / (2 * A);
+    ctx.strokeStyle = 'rgba(255,107,53,0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx + axisX * scale, 0);
+    ctx.lineTo(cx + axisX * scale, H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Parabola
+  const disc = B * B - 4 * A * C;
+  let curveColor;
+  if (disc > 0) curveColor = '#2D6BE4';
+  else if (disc === 0) curveColor = '#F59E0B';
+  else curveColor = '#EF4444';
+
+  ctx.strokeStyle = curveColor;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  let started = false;
+  for (let px = 0; px <= W; px++) {
+    const x = (px - cx) / scale;
+    const y = f(x);
+    const py = cy - y * scale;
+    if (py < -200 || py > H + 200) { started = false; continue; }
+    if (!started) { ctx.moveTo(px, py); started = true; }
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Vertex
+  if (A !== 0) {
+    const vx = -B / (2 * A);
+    const vy = f(vx);
+    ctx.fillStyle = '#FF6B35';
+    ctx.beginPath();
+    ctx.arc(cx + vx * scale, cy - vy * scale, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(cx + vx * scale, cy - vy * scale, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vertex label
+    ctx.fillStyle = '#FF6B35';
+    ctx.font = 'bold 12px system-ui';
+    ctx.textAlign = 'center';
+    const vLabel = `V(${vx.toFixed(1)}, ${vy.toFixed(1)})`;
+    ctx.fillText(vLabel, cx + vx * scale, cy - vy * scale - 14);
+  }
+
+  // Roots
+  if (disc >= 0 && A !== 0) {
+    const sqrtD = Math.sqrt(disc);
+    const x1 = (-B + sqrtD) / (2 * A);
+    const x2 = (-B - sqrtD) / (2 * A);
+    const roots = disc === 0 ? [x1] : [x1, x2];
+    roots.forEach((rx, i) => {
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.arc(cx + rx * scale, cy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.arc(cx + rx * scale, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22C55E';
+      ctx.font = 'bold 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(`x${i + 1}=${rx.toFixed(2)}`, cx + rx * scale, cy - 14);
+    });
+  }
+
+  // Y-intercept
+  ctx.fillStyle = '#A855F7';
+  ctx.beginPath();
+  ctx.arc(cx, cy - C * scale, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  updateInfo();
+}
+
+function updateInfo() {
+  const disc = B * B - 4 * A * C;
+  const vx = A !== 0 ? -B / (2 * A) : 0;
+  const vy = f(vx);
+
+  document.getElementById('aVal').textContent = A;
+  document.getElementById('bVal').textContent = B;
+  document.getElementById('cVal').textContent = C;
+  document.getElementById('vertexVal').textContent = `(${vx.toFixed(2)}, ${vy.toFixed(2)})`;
+  document.getElementById('axisVal').textContent = `x = ${vx.toFixed(2)}`;
+  document.getElementById('discVal').textContent = disc.toFixed(2);
+  document.getElementById('yIntVal').textContent = `y = ${C}`;
+
+  const Astr = A === 1 ? '' : A === -1 ? '-' : A;
+  const Bstr = B === 0 ? '' : B > 0 ? ` + ${B}x` : ` - ${Math.abs(B)}x`;
+  const Cstr = C === 0 ? '' : C > 0 ? ` + ${C}` : ` - ${Math.abs(C)}`;
+  document.getElementById('eqDisplay').textContent = `${Astr}x² ${Bstr}${Cstr} = 0`.replace('  ', ' ');
+
+  const badge = document.getElementById('discBadge');
+  const rootsEl = document.getElementById('rootsVal');
+
+  if (disc > 0) {
+    badge.style.background = '#d1fae5';
+    badge.style.color = '#065f46';
+    badge.textContent = '✓ 2 raíces reales distintas';
+    const sq = Math.sqrt(disc);
+    const x1 = ((-B + sq) / (2 * A)).toFixed(3);
+    const x2 = ((-B - sq) / (2 * A)).toFixed(3);
+    rootsEl.textContent = `x₁ = ${x1}   |   x₂ = ${x2}`;
+  } else if (disc === 0) {
+    badge.style.background = '#fef3c7';
+    badge.style.color = '#92400e';
+    badge.textContent = '◎ 1 raíz real (doble)';
+    rootsEl.textContent = `x = ${vx.toFixed(3)}`;
+  } else {
+    badge.style.background = '#fee2e2';
+    badge.style.color = '#991b1b';
+    badge.textContent = '✗ Sin raíces reales';
+    rootsEl.textContent = 'Soluciones complejas (∉ ℝ)';
+  }
+}
+
+document.getElementById('sliderA').addEventListener('input', function() { A = parseFloat(this.value); drawGraph(); });
+document.getElementById('sliderB').addEventListener('input', function() { B = parseFloat(this.value); drawGraph(); });
+document.getElementById('sliderC').addEventListener('input', function() { C = parseFloat(this.value); drawGraph(); });
+
+// ─── DISCRIMINANT MINI GRAPHS ──────────────────────────────────────────────
+function drawMiniParabola(canvasId, type) {
+  const c = document.getElementById(canvasId);
+  c.width = c.parentElement.clientWidth;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const cx = W / 2, cy = type === 'negative' ? H * 0.2 : H * 0.7;
+  const scale = W / 10;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // X axis
+  ctx.strokeStyle = '#d1d5db';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(10, cy);
+  ctx.lineTo(W - 10, cy);
+  ctx.stroke();
+
+  let a, b, c2;
+  const colors = { positive: '#2D6BE4', zero: '#F59E0B', negative: '#EF4444' };
+
+  if (type === 'positive') { a = 1; b = 0; c2 = -3; }
+  else if (type === 'zero') { a = 1; b = 0; c2 = 0; }
+  else { a = 1; b = 0; c2 = 4; }
+
+  ctx.strokeStyle = colors[type];
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  let started = false;
+  for (let px = 0; px <= W; px++) {
+    const x = (px - cx) / scale;
+    const y = a * x * x + b * x + c2;
+    const py = cy - y * scale;
+    if (py < -20 || py > H + 20) { started = false; continue; }
+    if (!started) { ctx.moveTo(px, py); started = true; }
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  if (type === 'positive') {
+    const sq = Math.sqrt(-4 * c2);
+    [-sq / 2, sq / 2].forEach(rx => {
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.arc(cx + rx * scale, cy, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (type === 'zero') {
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+const questions = [
+  {
+    q: "¿Cuándo dice el discriminante que una ecuación cuadrática NO tiene raíces reales?",
+    opts: ["Δ > 0", "Δ = 0", "Δ < 0", "Δ = 1"],
+    correct: 2,
+    feedback: "¡Exacto! Cuando Δ < 0, no existe √Δ en los reales y la parábola no toca el eje X."
+  },
+  {
+    q: "Para la ecuación x² − 4x + 4 = 0, ¿cuántas raíces tiene?",
+    opts: ["0 raíces", "1 raíz doble", "2 raíces distintas", "Infinitas raíces"],
+    correct: 1,
+    feedback: "Correcto: Δ = 16 − 16 = 0, por lo tanto hay una raíz doble: x = 2."
+  },
+  {
+    q: "¿Cuál es la fórmula del eje de simetría de una parábola?",
+    opts: ["x = b/2a", "x = −b/2a", "x = −b/a", "x = c/a"],
+    correct: 1,
+    feedback: "¡Bien! El eje de simetría es x = −b/(2a), que también es la coordenada x del vértice."
+  },
+  {
+    q: "Si a > 0 en ax² + bx + c = 0, ¿cómo abre la parábola?",
+    opts: ["Hacia abajo ∩", "Hacia arriba ∪", "Horizontalmente", "No forma parábola"],
+    correct: 1,
+    feedback: "¡Exacto! Con a positivo la parábola abre hacia arriba (∪). Con a negativo, abre hacia abajo (∩)."
+  },
+  {
+    q: "¿Cuál es el discriminante de 2x² + 3x − 2 = 0?",
+    opts: ["Δ = 7", "Δ = 25", "Δ = 1", "Δ = −7"],
+    correct: 1,
+    feedback: "Correcto: Δ = 3² − 4(2)(−2) = 9 + 16 = 25. ¡Dos raíces reales!"
+  }
+];
+
+let currentQ = 0, answered = false;
+
+function loadQuestion(i) {
+  answered = false;
+  const q = questions[i];
+  document.getElementById('qNum').textContent = i + 1;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qFeedback').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      if (answered) return;
+      answered = true;
+      const fb = document.getElementById('qFeedback');
+      if (idx === q.correct) {
+        btn.classList.add('correct');
+        fb.textContent = '✅ ' + q.feedback;
+        fb.style.color = '#22C55E';
+      } else {
+        btn.classList.add('wrong');
+        opts.children[q.correct].classList.add('correct');
+        fb.textContent = '❌ ' + q.feedback;
+        fb.style.color = '#EF4444';
+      }
+      if (currentQ < questions.length - 1) {
+        document.getElementById('nextBtn').style.display = 'block';
+      } else {
+        setTimeout(() => {
+          document.getElementById('qFeedback').textContent += ' 🎉 ¡Completaste el quiz!';
+        }, 500);
+      }
+    };
+    opts.appendChild(btn);
+  });
+}
+
+document.getElementById('nextBtn').onclick = () => {
+  currentQ++;
+  loadQuestion(currentQ);
+};
+
+// ─── NAV ACTIVE ────────────────────────────────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-pills a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+navLinks.forEach(a => a.addEventListener('click', function() {
+  navLinks.forEach(l => l.classList.remove('active'));
+  this.classList.add('active');
+}));
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+drawMiniParabola('discCanvas1', 'positive');
+drawMiniParabola('discCanvas2', 'zero');
+drawMiniParabola('discCanvas3', 'negative');
+loadQuestion(0);
+</script>
+</body>
+</html>
